@@ -8,18 +8,18 @@ from cli.models import AnalystType
 console = Console()
 
 ANALYST_ORDER = [
-    ("Market Analyst", AnalystType.MARKET),
-    ("Social Media Analyst", AnalystType.SOCIAL),
-    ("News Analyst", AnalystType.NEWS),
-    ("Fundamentals Analyst", AnalystType.FUNDAMENTALS),
+    ("市场分析师", AnalystType.MARKET),
+    ("社交媒体分析师", AnalystType.SOCIAL),
+    ("新闻分析师", AnalystType.NEWS),
+    ("基本面分析师", AnalystType.FUNDAMENTALS),
 ]
 
 
 def get_ticker() -> str:
     """Prompt the user to enter a ticker symbol."""
     ticker = questionary.text(
-        "Enter the ticker symbol to analyze:",
-        validate=lambda x: len(x.strip()) > 0 or "Please enter a valid ticker symbol.",
+        "请输入要分析的股票代码:",
+        validate=lambda x: len(x.strip()) > 0 or "请输入有效的股票代码。",
         style=questionary.Style(
             [
                 ("text", "fg:green"),
@@ -29,7 +29,7 @@ def get_ticker() -> str:
     ).ask()
 
     if not ticker:
-        console.print("\n[red]No ticker symbol provided. Exiting...[/red]")
+        console.print("\n[red]未提供股票代码。退出中...[/red]")
         exit(1)
 
     return ticker.strip().upper()
@@ -50,9 +50,9 @@ def get_analysis_date() -> str:
             return False
 
     date = questionary.text(
-        "Enter the analysis date (YYYY-MM-DD):",
+        "请输入分析日期 (YYYY-MM-DD):",
         validate=lambda x: validate_date(x.strip())
-        or "Please enter a valid date in YYYY-MM-DD format.",
+        or "请输入有效的 YYYY-MM-DD 格式日期。",
         style=questionary.Style(
             [
                 ("text", "fg:green"),
@@ -62,7 +62,7 @@ def get_analysis_date() -> str:
     ).ask()
 
     if not date:
-        console.print("\n[red]No date provided. Exiting...[/red]")
+        console.print("\n[red]未提供日期。退出中...[/red]")
         exit(1)
 
     return date.strip()
@@ -71,12 +71,12 @@ def get_analysis_date() -> str:
 def select_analysts() -> List[AnalystType]:
     """Select analysts using an interactive checkbox."""
     choices = questionary.checkbox(
-        "Select Your [Analysts Team]:",
+        "选择您的 [分析师团队]:",
         choices=[
             questionary.Choice(display, value=value) for display, value in ANALYST_ORDER
         ],
-        instruction="\n- Press Space to select/unselect analysts\n- Press 'a' to select/unselect all\n- Press Enter when done",
-        validate=lambda x: len(x) > 0 or "You must select at least one analyst.",
+        instruction="\n- 按空格键选择/取消选择分析师\n- 按 'a' 全选/取消全选\n- 完成后按回车键",
+        validate=lambda x: len(x) > 0 or "您必须至少选择一名分析师。",
         style=questionary.Style(
             [
                 ("checkbox-selected", "fg:green"),
@@ -88,7 +88,7 @@ def select_analysts() -> List[AnalystType]:
     ).ask()
 
     if not choices:
-        console.print("\n[red]No analysts selected. Exiting...[/red]")
+        console.print("\n[red]未选择任何分析师。退出中...[/red]")
         exit(1)
 
     return choices
@@ -99,17 +99,17 @@ def select_research_depth() -> int:
 
     # Define research depth options with their corresponding values
     DEPTH_OPTIONS = [
-        ("Shallow - Quick research, few debate and strategy discussion rounds", 1),
-        ("Medium - Middle ground, moderate debate rounds and strategy discussion", 3),
-        ("Deep - Comprehensive research, in depth debate and strategy discussion", 5),
+        ("浅层 - 快速研究，较少的辩论和策略讨论回合", 1),
+        ("中层 - 中等程度，适度的辩论回合和策略讨论", 3),
+        ("深层 - 全面研究，深入的辩论和策略讨论", 5),
     ]
 
     choice = questionary.select(
-        "Select Your [Research Depth]:",
+        "选择您的 [研究深度]:",
         choices=[
             questionary.Choice(display, value=value) for display, value in DEPTH_OPTIONS
         ],
-        instruction="\n- Use arrow keys to navigate\n- Press Enter to select",
+        instruction="\n- 使用方向键导航\n- 按回车键选择",
         style=questionary.Style(
             [
                 ("selected", "fg:yellow noinherit"),
@@ -120,7 +120,7 @@ def select_research_depth() -> int:
     ).ask()
 
     if choice is None:
-        console.print("\n[red]No research depth selected. Exiting...[/red]")
+        console.print("\n[red]未选择研究深度。退出中...[/red]")
         exit(1)
 
     return choice
@@ -134,45 +134,45 @@ def select_shallow_thinking_agent(provider) -> str:
     # Within same tier, newer models first
     SHALLOW_AGENT_OPTIONS = {
         "openai": [
-            ("GPT-5 Mini - Balanced speed, cost, and capability", "gpt-5-mini"),
-            ("GPT-5 Nano - High-throughput, simple tasks", "gpt-5-nano"),
-            ("GPT-5.4 - Latest frontier, 1M context", "gpt-5.4"),
-            ("GPT-4.1 - Smartest non-reasoning model", "gpt-4.1"),
+            ("GPT-5 Mini - 平衡速度、成本和能力", "gpt-5-mini"),
+            ("GPT-5 Nano - 高吞吐量，简单任务", "gpt-5-nano"),
+            ("GPT-5.4 - 最新前沿模型，1M 上下文", "gpt-5.4"),
+            ("GPT-4.1 - 最智能的非推理模型", "gpt-4.1"),
         ],
         "anthropic": [
-            ("Claude Sonnet 4.6 - Best speed and intelligence balance", "claude-sonnet-4-6"),
-            ("Claude Haiku 4.5 - Fast, near-instant responses", "claude-haiku-4-5"),
-            ("Claude Sonnet 4.5 - Agents and coding", "claude-sonnet-4-5"),
+            ("Claude Sonnet 4.6 - 最佳的速度和智能平衡", "claude-sonnet-4-6"),
+            ("Claude Haiku 4.5 - 快速，几乎即时响应", "claude-haiku-4-5"),
+            ("Claude Sonnet 4.5 - 代理和代码能力", "claude-sonnet-4-5"),
         ],
         "google": [
-            ("Gemini 3 Flash - Next-gen fast", "gemini-3-flash-preview"),
-            ("Gemini 2.5 Flash - Balanced, stable", "gemini-2.5-flash"),
-            ("Gemini 3.1 Flash Lite - Most cost-efficient", "gemini-3.1-flash-lite-preview"),
-            ("Gemini 2.5 Flash Lite - Fast, low-cost", "gemini-2.5-flash-lite"),
+            ("Gemini 3 Flash - 下一代快速模型", "gemini-3-flash-preview"),
+            ("Gemini 2.5 Flash - 平衡，稳定", "gemini-2.5-flash"),
+            ("Gemini 3.1 Flash Lite - 最具成本效益", "gemini-3.1-flash-lite-preview"),
+            ("Gemini 2.5 Flash Lite - 快速，低成本", "gemini-2.5-flash-lite"),
         ],
         "xai": [
-            ("Grok 4.1 Fast (Non-Reasoning) - Speed optimized, 2M ctx", "grok-4-1-fast-non-reasoning"),
-            ("Grok 4 Fast (Non-Reasoning) - Speed optimized", "grok-4-fast-non-reasoning"),
-            ("Grok 4.1 Fast (Reasoning) - High-performance, 2M ctx", "grok-4-1-fast-reasoning"),
+            ("Grok 4.1 Fast (非推理) - 速度优化，2M 上下文", "grok-4-1-fast-non-reasoning"),
+            ("Grok 4 Fast (非推理) - 速度优化", "grok-4-fast-non-reasoning"),
+            ("Grok 4.1 Fast (推理) - 高性能，2M 上下文", "grok-4-1-fast-reasoning"),
         ],
         "openrouter": [
-            ("NVIDIA Nemotron 3 Nano 30B (free)", "nvidia/nemotron-3-nano-30b-a3b:free"),
-            ("Z.AI GLM 4.5 Air (free)", "z-ai/glm-4.5-air:free"),
+            ("NVIDIA Nemotron 3 Nano 30B (免费)", "nvidia/nemotron-3-nano-30b-a3b:free"),
+            ("Z.AI GLM 4.5 Air (免费)", "z-ai/glm-4.5-air:free"),
         ],
         "ollama": [
-            ("Qwen3:latest (8B, local)", "qwen3:latest"),
-            ("GPT-OSS:latest (20B, local)", "gpt-oss:latest"),
-            ("GLM-4.7-Flash:latest (30B, local)", "glm-4.7-flash:latest"),
+            ("Qwen3:latest (8B, 本地)", "qwen3:latest"),
+            ("GPT-OSS:latest (20B, 本地)", "gpt-oss:latest"),
+            ("GLM-4.7-Flash:latest (30B, 本地)", "glm-4.7-flash:latest"),
         ],
     }
 
     choice = questionary.select(
-        "Select Your [Quick-Thinking LLM Engine]:",
+        "选择您的 [快速思考 LLM 引擎]:",
         choices=[
             questionary.Choice(display, value=value)
             for display, value in SHALLOW_AGENT_OPTIONS[provider.lower()]
         ],
-        instruction="\n- Use arrow keys to navigate\n- Press Enter to select",
+        instruction="\n- 使用方向键导航\n- 按回车键选择",
         style=questionary.Style(
             [
                 ("selected", "fg:magenta noinherit"),
@@ -184,7 +184,7 @@ def select_shallow_thinking_agent(provider) -> str:
 
     if choice is None:
         console.print(
-            "\n[red]No shallow thinking llm engine selected. Exiting...[/red]"
+            "\n[red]未选择快速思考 LLM 引擎。退出中...[/red]"
         )
         exit(1)
 
@@ -199,47 +199,47 @@ def select_deep_thinking_agent(provider) -> str:
     # Within same tier, newer models first
     DEEP_AGENT_OPTIONS = {
         "openai": [
-            ("GPT-5.4 - Latest frontier, 1M context", "gpt-5.4"),
-            ("GPT-5.2 - Strong reasoning, cost-effective", "gpt-5.2"),
-            ("GPT-5 Mini - Balanced speed, cost, and capability", "gpt-5-mini"),
-            ("GPT-5.4 Pro - Most capable, expensive ($30/$180 per 1M tokens)", "gpt-5.4-pro"),
+            ("GPT-5.4 - 最新前沿模型，1M 上下文", "gpt-5.4"),
+            ("GPT-5.2 - 强大的推理能力，高性价比", "gpt-5.2"),
+            ("GPT-5 Mini - 平衡速度、成本和能力", "gpt-5-mini"),
+            ("GPT-5.4 Pro - 能力最强，较昂贵 ($30/$180 每 1M tokens)", "gpt-5.4-pro"),
         ],
         "anthropic": [
-            ("Claude Opus 4.6 - Most intelligent, agents and coding", "claude-opus-4-6"),
-            ("Claude Opus 4.5 - Premium, max intelligence", "claude-opus-4-5"),
-            ("Claude Sonnet 4.6 - Best speed and intelligence balance", "claude-sonnet-4-6"),
-            ("Claude Sonnet 4.5 - Agents and coding", "claude-sonnet-4-5"),
+            ("Claude Opus 4.6 - 最智能，强大的代理和代码能力", "claude-opus-4-6"),
+            ("Claude Opus 4.5 - 高级，最大智能", "claude-opus-4-5"),
+            ("Claude Sonnet 4.6 - 最佳的速度和智能平衡", "claude-sonnet-4-6"),
+            ("Claude Sonnet 4.5 - 代理和代码能力", "claude-sonnet-4-5"),
         ],
         "google": [
-            ("Gemini 3.1 Pro - Reasoning-first, complex workflows", "gemini-3.1-pro-preview"),
-            ("Gemini 3 Flash - Next-gen fast", "gemini-3-flash-preview"),
-            ("Gemini 2.5 Pro - Stable pro model", "gemini-2.5-pro"),
-            ("Gemini 2.5 Flash - Balanced, stable", "gemini-2.5-flash"),
+            ("Gemini 3.1 Pro - 推理优先，复杂工作流", "gemini-3.1-pro-preview"),
+            ("Gemini 3 Flash - 下一代快速模型", "gemini-3-flash-preview"),
+            ("Gemini 2.5 Pro - 稳定的专业模型", "gemini-2.5-pro"),
+            ("Gemini 2.5 Flash - 平衡，稳定", "gemini-2.5-flash"),
         ],
         "xai": [
-            ("Grok 4 - Flagship model", "grok-4-0709"),
-            ("Grok 4.1 Fast (Reasoning) - High-performance, 2M ctx", "grok-4-1-fast-reasoning"),
-            ("Grok 4 Fast (Reasoning) - High-performance", "grok-4-fast-reasoning"),
-            ("Grok 4.1 Fast (Non-Reasoning) - Speed optimized, 2M ctx", "grok-4-1-fast-non-reasoning"),
+            ("Grok 4 - 旗舰模型", "grok-4-0709"),
+            ("Grok 4.1 Fast (推理) - 高性能，2M 上下文", "grok-4-1-fast-reasoning"),
+            ("Grok 4 Fast (推理) - 高性能", "grok-4-fast-reasoning"),
+            ("Grok 4.1 Fast (非推理) - 速度优化，2M 上下文", "grok-4-1-fast-non-reasoning"),
         ],
         "openrouter": [
-            ("Z.AI GLM 4.5 Air (free)", "z-ai/glm-4.5-air:free"),
-            ("NVIDIA Nemotron 3 Nano 30B (free)", "nvidia/nemotron-3-nano-30b-a3b:free"),
+            ("Z.AI GLM 4.5 Air (免费)", "z-ai/glm-4.5-air:free"),
+            ("NVIDIA Nemotron 3 Nano 30B (免费)", "nvidia/nemotron-3-nano-30b-a3b:free"),
         ],
         "ollama": [
-            ("GLM-4.7-Flash:latest (30B, local)", "glm-4.7-flash:latest"),
-            ("GPT-OSS:latest (20B, local)", "gpt-oss:latest"),
-            ("Qwen3:latest (8B, local)", "qwen3:latest"),
+            ("GLM-4.7-Flash:latest (30B, 本地)", "glm-4.7-flash:latest"),
+            ("GPT-OSS:latest (20B, 本地)", "gpt-oss:latest"),
+            ("Qwen3:latest (8B, 本地)", "qwen3:latest"),
         ],
     }
 
     choice = questionary.select(
-        "Select Your [Deep-Thinking LLM Engine]:",
+        "选择您的 [深度思考 LLM 引擎]:",
         choices=[
             questionary.Choice(display, value=value)
             for display, value in DEEP_AGENT_OPTIONS[provider.lower()]
         ],
-        instruction="\n- Use arrow keys to navigate\n- Press Enter to select",
+        instruction="\n- 使用方向键导航\n- 按回车键选择",
         style=questionary.Style(
             [
                 ("selected", "fg:magenta noinherit"),
@@ -250,7 +250,7 @@ def select_deep_thinking_agent(provider) -> str:
     ).ask()
 
     if choice is None:
-        console.print("\n[red]No deep thinking llm engine selected. Exiting...[/red]")
+        console.print("\n[red]未选择深度思考 LLM 引擎。退出中...[/red]")
         exit(1)
 
     return choice
@@ -268,12 +268,12 @@ def select_llm_provider() -> tuple[str, str]:
     ]
     
     choice = questionary.select(
-        "Select your LLM Provider:",
+        "选择您的 LLM 提供商:",
         choices=[
             questionary.Choice(display, value=(display, value))
             for display, value in BASE_URLS
         ],
-        instruction="\n- Use arrow keys to navigate\n- Press Enter to select",
+        instruction="\n- 使用方向键导航\n- 按回车键选择",
         style=questionary.Style(
             [
                 ("selected", "fg:magenta noinherit"),
@@ -284,11 +284,11 @@ def select_llm_provider() -> tuple[str, str]:
     ).ask()
     
     if choice is None:
-        console.print("\n[red]no OpenAI backend selected. Exiting...[/red]")
+        console.print("\n[red]未选择 LLM 提供商。退出中...[/red]")
         exit(1)
     
     display_name, url = choice
-    print(f"You selected: {display_name}\tURL: {url}")
+    print(f"您选择了: {display_name}\tURL: {url}")
 
     return display_name, url
 
@@ -296,12 +296,12 @@ def select_llm_provider() -> tuple[str, str]:
 def ask_openai_reasoning_effort() -> str:
     """Ask for OpenAI reasoning effort level."""
     choices = [
-        questionary.Choice("Medium (Default)", "medium"),
-        questionary.Choice("High (More thorough)", "high"),
-        questionary.Choice("Low (Faster)", "low"),
+        questionary.Choice("中 (默认)", "medium"),
+        questionary.Choice("高 (更彻底)", "high"),
+        questionary.Choice("低 (更快)", "low"),
     ]
     return questionary.select(
-        "Select Reasoning Effort:",
+        "选择推理强度:",
         choices=choices,
         style=questionary.Style([
             ("selected", "fg:cyan noinherit"),
@@ -318,10 +318,10 @@ def ask_gemini_thinking_config() -> str | None:
     Client maps to appropriate API param based on model series.
     """
     return questionary.select(
-        "Select Thinking Mode:",
+        "选择思考模式:",
         choices=[
-            questionary.Choice("Enable Thinking (recommended)", "high"),
-            questionary.Choice("Minimal/Disable Thinking", "minimal"),
+            questionary.Choice("启用思考 (推荐)", "high"),
+            questionary.Choice("极简/禁用思考", "minimal"),
         ],
         style=questionary.Style([
             ("selected", "fg:green noinherit"),
