@@ -1,0 +1,1 @@
+我来帮您分析 DOCN (DigitalOcean Holdings, Inc.) 的股票数据。首先获取股票数据，然后选择相关技术指标进行深入分析。

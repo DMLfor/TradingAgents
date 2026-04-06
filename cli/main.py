@@ -1049,139 +1049,122 @@ def run_analysis():
 
         # Stream the analysis
         trace = []
-        try:
-            for chunk in graph.graph.stream(init_agent_state, **args):
-                # Process messages if present (skip duplicates via message ID)
-                if len(chunk["messages"]) > 0:
-                    last_message = chunk["messages"][-1]
-                    msg_id = getattr(last_message, "id", None)
+        for chunk in graph.graph.stream(init_agent_state, **args):
+            # Process messages if present (skip duplicates via message ID)
+            if len(chunk["messages"]) > 0:
+                last_message = chunk["messages"][-1]
+                msg_id = getattr(last_message, "id", None)
 
-                    if msg_id != message_buffer._last_message_id:
-                        message_buffer._last_message_id = msg_id
+                if msg_id != message_buffer._last_message_id:
+                    message_buffer._last_message_id = msg_id
 
-                        # Add message to buffer
-                        msg_type, content = classify_message_type(last_message)
-                        if content and content.strip():
-                            message_buffer.add_message(msg_type, content)
+                    # Add message to buffer
+                    msg_type, content = classify_message_type(last_message)
+                    if content and content.strip():
+                        message_buffer.add_message(msg_type, content)
 
-                        # Handle tool calls
-                        if hasattr(last_message, "tool_calls") and last_message.tool_calls:
-                            for tool_call in last_message.tool_calls:
-                                if isinstance(tool_call, dict):
-                                    message_buffer.add_tool_call(
-                                        tool_call["name"], tool_call["args"]
-                                    )
-                                else:
-                                    message_buffer.add_tool_call(tool_call.name, tool_call.args)
+                    # Handle tool calls
+                    if hasattr(last_message, "tool_calls") and last_message.tool_calls:
+                        for tool_call in last_message.tool_calls:
+                            if isinstance(tool_call, dict):
+                                message_buffer.add_tool_call(
+                                    tool_call["name"], tool_call["args"]
+                                )
+                            else:
+                                message_buffer.add_tool_call(tool_call.name, tool_call.args)
 
-                # Update analyst statuses based on report state (runs on every chunk)
-                update_analyst_statuses(message_buffer, chunk)
+            # Update analyst statuses based on report state (runs on every chunk)
+            update_analyst_statuses(message_buffer, chunk)
 
-                # Research Team - Handle Investment Debate State
-                if chunk.get("investment_debate_state"):
-                    debate_state = chunk["investment_debate_state"]
-                    bull_hist = debate_state.get("bull_history", "").strip()
-                    bear_hist = debate_state.get("bear_history", "").strip()
-                    judge = debate_state.get("judge_decision", "").strip()
+            # Research Team - Handle Investment Debate State
+            if chunk.get("investment_debate_state"):
+                debate_state = chunk["investment_debate_state"]
+                bull_hist = debate_state.get("bull_history", "").strip()
+                bear_hist = debate_state.get("bear_history", "").strip()
+                judge = debate_state.get("judge_decision", "").strip()
 
-                    # Only update status when there's actual content
-                    if bull_hist or bear_hist:
-                        update_research_team_status("in_progress")
-                    if bull_hist:
-                        message_buffer.update_report_section(
-                            "investment_plan", f"### 看多研究员分析\n{bull_hist}"
-                        )
-                    if bear_hist:
-                        message_buffer.update_report_section(
-                            "investment_plan", f"### 看空研究员分析\n{bear_hist}"
-                        )
-                    if judge:
-                        message_buffer.update_report_section(
-                            "investment_plan", f"### 研究主管决策\n{judge}"
-                        )
-                        update_research_team_status("completed")
-                        message_buffer.update_agent_status("Trader", "in_progress")
-
-                # Trading Team
-                if chunk.get("trader_investment_plan"):
+                # Only update status when there's actual content
+                if bull_hist or bear_hist:
+                    update_research_team_status("in_progress")
+                if bull_hist:
                     message_buffer.update_report_section(
-                        "trader_investment_plan", chunk["trader_investment_plan"]
+                        "investment_plan", f"### 看多研究员分析\n{bull_hist}"
                     )
-                    if message_buffer.agent_status.get("Trader") != "completed":
-                        message_buffer.update_agent_status("Trader", "completed")
+                if bear_hist:
+                    message_buffer.update_report_section(
+                        "investment_plan", f"### 看空研究员分析\n{bear_hist}"
+                    )
+                if judge:
+                    message_buffer.update_report_section(
+                        "investment_plan", f"### 研究主管决策\n{judge}"
+                    )
+                    update_research_team_status("completed")
+                    message_buffer.update_agent_status("Trader", "in_progress")
+
+            # Trading Team
+            if chunk.get("trader_investment_plan"):
+                message_buffer.update_report_section(
+                    "trader_investment_plan", chunk["trader_investment_plan"]
+                )
+                if message_buffer.agent_status.get("Trader") != "completed":
+                    message_buffer.update_agent_status("Trader", "completed")
+                    message_buffer.update_agent_status("Aggressive Analyst", "in_progress")
+
+            # Risk Management Team - Handle Risk Debate State
+            if chunk.get("risk_debate_state"):
+                risk_state = chunk["risk_debate_state"]
+                agg_hist = risk_state.get("aggressive_history", "").strip()
+                con_hist = risk_state.get("conservative_history", "").strip()
+                neu_hist = risk_state.get("neutral_history", "").strip()
+                judge = risk_state.get("judge_decision", "").strip()
+
+                if agg_hist:
+                    if message_buffer.agent_status.get("Aggressive Analyst") != "completed":
                         message_buffer.update_agent_status("Aggressive Analyst", "in_progress")
-
-                # Risk Management Team - Handle Risk Debate State
-                if chunk.get("risk_debate_state"):
-                    risk_state = chunk["risk_debate_state"]
-                    agg_hist = risk_state.get("aggressive_history", "").strip()
-                    con_hist = risk_state.get("conservative_history", "").strip()
-                    neu_hist = risk_state.get("neutral_history", "").strip()
-                    judge = risk_state.get("judge_decision", "").strip()
-
-                    if agg_hist:
-                        if message_buffer.agent_status.get("Aggressive Analyst") != "completed":
-                            message_buffer.update_agent_status("Aggressive Analyst", "in_progress")
+                    message_buffer.update_report_section(
+                        "final_trade_decision", f"### 激进风控师分析\n{agg_hist}"
+                    )
+                if con_hist:
+                    if message_buffer.agent_status.get("Conservative Analyst") != "completed":
+                        message_buffer.update_agent_status("Conservative Analyst", "in_progress")
+                    message_buffer.update_report_section(
+                        "final_trade_decision", f"### 保守风控师分析\n{con_hist}"
+                    )
+                if neu_hist:
+                    if message_buffer.agent_status.get("Neutral Analyst") != "completed":
+                        message_buffer.update_agent_status("Neutral Analyst", "in_progress")
+                    message_buffer.update_report_section(
+                        "final_trade_decision", f"### 中性风控师分析\n{neu_hist}"
+                    )
+                if judge:
+                    if message_buffer.agent_status.get("Portfolio Manager") != "completed":
+                        message_buffer.update_agent_status("Portfolio Manager", "in_progress")
                         message_buffer.update_report_section(
-                            "final_trade_decision", f"### 激进风控师分析\n{agg_hist}"
+                            "final_trade_decision", f"### 投资组合经理决策\n{judge}"
                         )
-                    if con_hist:
-                        if message_buffer.agent_status.get("Conservative Analyst") != "completed":
-                            message_buffer.update_agent_status("Conservative Analyst", "in_progress")
-                        message_buffer.update_report_section(
-                            "final_trade_decision", f"### 保守风控师分析\n{con_hist}"
-                        )
-                    if neu_hist:
-                        if message_buffer.agent_status.get("Neutral Analyst") != "completed":
-                            message_buffer.update_agent_status("Neutral Analyst", "in_progress")
-                        message_buffer.update_report_section(
-                            "final_trade_decision", f"### 中性风控师分析\n{neu_hist}"
-                        )
-                    if judge:
-                        if message_buffer.agent_status.get("Portfolio Manager") != "completed":
-                            message_buffer.update_agent_status("Portfolio Manager", "in_progress")
-                            message_buffer.update_report_section(
-                                "final_trade_decision", f"### 投资组合经理决策\n{judge}"
-                            )
-                            message_buffer.update_agent_status("Aggressive Analyst", "completed")
-                            message_buffer.update_agent_status("Conservative Analyst", "completed")
-                            message_buffer.update_agent_status("Neutral Analyst", "completed")
-                            message_buffer.update_agent_status("Portfolio Manager", "completed")
+                        message_buffer.update_agent_status("Aggressive Analyst", "completed")
+                        message_buffer.update_agent_status("Conservative Analyst", "completed")
+                        message_buffer.update_agent_status("Neutral Analyst", "completed")
+                        message_buffer.update_agent_status("Portfolio Manager", "completed")
 
-                # Update the display
-                update_display(layout, stats_handler=stats_handler, start_time=start_time)
+            # Update the display
+            update_display(layout, stats_handler=stats_handler, start_time=start_time)
 
-                trace.append(chunk)
+            trace.append(chunk)
 
-            # Get final state and decision
-            final_state = trace[-1] if trace else init_agent_state
-            decision = graph.process_signal(final_state.get("final_trade_decision", ""))
+        # Get final state and decision
+        final_state = trace[-1]
+        decision = graph.process_signal(final_state["final_trade_decision"])
 
-            # Update all agent statuses to completed
-            for agent in message_buffer.agent_status:
-                if message_buffer.agent_status[agent] == "in_progress":
-                    message_buffer.update_agent_status(agent, "completed")
+        # Update all agent statuses to completed
+        for agent in message_buffer.agent_status:
+            message_buffer.update_agent_status(agent, "completed")
 
-            message_buffer.add_message(
-                "系统", f"已完成对 {selections['analysis_date']} 的分析"
-            )
+        message_buffer.add_message(
+            "系统", f"已完成对 {selections['analysis_date']} 的分析"
+        )
 
-        except Exception as e:
-            # Handle API errors gracefully
-            error_msg = str(e)
-            message_buffer.add_message("System", f"运行出错: {error_msg}")
-            
-            # Set the currently running agent's status to error
-            for agent, status in message_buffer.agent_status.items():
-                if status == "in_progress":
-                    message_buffer.update_agent_status(agent, "error")
-            
-            # Use whatever state we managed to gather before the crash
-            final_state = trace[-1] if trace else init_agent_state
-            
-            update_display(layout, spinner_text="[red]分析因错误而中断[/red]", stats_handler=stats_handler, start_time=start_time)
-
-        # Update final report sections (runs whether completed successfully or with error)
+        # Update final report sections
         for section in message_buffer.report_sections.keys():
             if section in final_state:
                 message_buffer.update_report_section(section, final_state[section])
@@ -1189,11 +1172,7 @@ def run_analysis():
         update_display(layout, stats_handler=stats_handler, start_time=start_time)
 
     # Post-analysis prompts (outside Live context for clean interaction)
-    if any(status == "error" for status in message_buffer.agent_status.values()):
-        console.print("\n[bold red]分析已中断！[/bold red]")
-        console.print("[yellow]这通常是因为 API 报错（如 Rate Limit，请求超限）或网络问题。你仍然可以保存已生成的部分报告。[/yellow]\n")
-    else:
-        console.print("\n[bold cyan]分析完成！[/bold cyan]\n")
+    console.print("\n[bold cyan]分析完成！[/bold cyan]\n")
 
     # Prompt to save report
     save_choice = typer.prompt("是否保存报告？ (Y/N)", default="Y").strip().upper()

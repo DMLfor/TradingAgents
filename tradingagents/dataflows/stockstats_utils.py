@@ -63,6 +63,12 @@ class StockstatsUtils:
             data.to_csv(data_file, index=False)
 
         data = _clean_dataframe(data)
+        
+        # stockstats sometimes expects 'time' instead of 'Date' depending on the version
+        # Let's ensure 'time' column exists or can be used
+        if "Date" in data.columns and "time" not in data.columns:
+            data["time"] = data["Date"]
+            
         df = wrap(data)
         df["Date"] = df["Date"].dt.strftime("%Y-%m-%d")
         curr_date_str = curr_date_dt.strftime("%Y-%m-%d")

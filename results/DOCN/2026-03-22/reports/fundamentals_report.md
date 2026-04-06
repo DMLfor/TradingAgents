@@ -1,0 +1,1 @@
+我将为您分析 DOCN (DigitalOcean Holdings, Inc.) 的基本面信息。让我获取该公司的财务报表和基础数据。```functions.get_fundamentals:0{"symbol": "DOCN"}functions.get_balance_sheet:1{"symbol": "DOCN"}functions.get_cashflow:2{"symbol": "DOCN"}functions.get_income_statement:3{"symbol": "DOCN"}```

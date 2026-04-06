@@ -139,6 +139,14 @@ def get_stock_stats_indicators_window(
 
     # Optimized: Get stock data once and calculate indicators for all dates
     try:
+        # Load data first to get the columns
+        from .config import get_config
+        config = get_config()
+        online = config["data_vendors"]["technical_indicators"] != "local"
+        
+        # We need to make sure the dataframe is loaded and cleaned
+        # so we can check if 'time' column exists or needs to be renamed
+        
         indicator_data = _get_stock_stats_bulk(symbol, indicator, curr_date)
         
         # Generate the date range we need
@@ -246,6 +254,12 @@ def _get_stock_stats_bulk(
             data.to_csv(data_file, index=False)
 
     data = _clean_dataframe(data)
+    
+    # stockstats sometimes expects 'time' instead of 'Date' depending on the version
+    # Let's ensure 'time' column exists or can be used
+    if "Date" in data.columns and "time" not in data.columns:
+        data["time"] = data["Date"]
+        
     df = wrap(data)
     df["Date"] = df["Date"].dt.strftime("%Y-%m-%d")
     

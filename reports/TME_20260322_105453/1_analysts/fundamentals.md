@@ -1,0 +1,1 @@
+我将为您收集腾讯音乐娱乐集团（TME）的基本面信息。让我同时获取财务报表和基本面数据。```functions.get_fundamentals:0{"symbol": "TME"}get_balance_sheet:1{"symbol": "TME"}get_cashflow:2{"symbol": "TME"}get_income_statement:3{"symbol": "TME"}```

@@ -159,6 +159,17 @@ def select_shallow_thinking_agent(provider) -> str:
             ("NVIDIA Nemotron 3 Nano 30B (免费)", "nvidia/nemotron-3-nano-30b-a3b:free"),
             ("Z.AI GLM 4.5 Air (免费)", "z-ai/glm-4.5-air:free"),
         ],
+        "poe": [
+            ("GPT-5.4-PRO - 能力最强", "GPT-5.4-PRO"),
+            ("GPT-5.4 - 前沿模型", "GPT-5.4"),
+            ("GPT-4o-Mini - 快速响应", "GPT-4o-Mini"),
+            ("Claude-Opus-4.6 - 能力最强", "Claude-Opus-4.6"),
+            ("Gemini-3.1-Flash - 下一代快速模型", "Gemini-3.1-Flash"),
+            ("Gemini-2.5-Flash - 平衡，稳定", "Gemini-2.5-Flash"),
+        ],
+        "moonshot (kimi)": [
+            ("kimi-k2.5 - 超长上下文", "kimi-k2.5"),
+        ],
         "ollama": [
             ("Qwen3:latest (8B, 本地)", "qwen3:latest"),
             ("GPT-OSS:latest (20B, 本地)", "gpt-oss:latest"),
@@ -226,6 +237,18 @@ def select_deep_thinking_agent(provider) -> str:
             ("Z.AI GLM 4.5 Air (免费)", "z-ai/glm-4.5-air:free"),
             ("NVIDIA Nemotron 3 Nano 30B (免费)", "nvidia/nemotron-3-nano-30b-a3b:free"),
         ],
+        "poe": [
+            ("GPT-5.4-PRO - 能力最强，前沿模型", "GPT-5.4-PRO"),
+            ("GPT-5.4 - 强大推理能力，高性价比", "GPT-5.4"),
+            ("GPT-4o - 强大的推理能力", "GPT-4o"),
+            ("Claude-Opus-4.6 - 高级最大智能", "Claude-Opus-4.6"),
+            ("Claude-3.5-Sonnet-200k - 最佳平衡", "Claude-3.5-Sonnet-200k"),
+            ("Gemini-3.1-Pro - 推理优先，复杂工作流", "Gemini-3.1-Pro"),
+            ("Gemini-2.5-Pro - 稳定的专业模型", "Gemini-2.5-Pro"),
+        ],
+        "moonshot (kimi)": [
+            ("kimi-k2.5 - 超长上下文", "kimi-k2.5"),
+        ],
         "ollama": [
             ("GLM-4.7-Flash:latest (30B, 本地)", "glm-4.7-flash:latest"),
             ("GPT-OSS:latest (20B, 本地)", "gpt-oss:latest"),
@@ -264,6 +287,8 @@ def select_llm_provider() -> tuple[str, str]:
         ("Anthropic", "https://api.anthropic.com/"),
         ("xAI", "https://api.x.ai/v1"),
         ("Openrouter", "https://openrouter.ai/api/v1"),
+        ("Poe", "https://api.poe.com/v1"),
+        ("Moonshot (Kimi)", "https://api.moonshot.cn/v1"),
         ("Ollama", "http://localhost:11434/v1"),
     ]
     
