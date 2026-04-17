@@ -77,6 +77,17 @@ MODEL_OPTIONS: ProviderModeOptions = {
             ("Qwen3:latest (8B, local)", "qwen3:latest"),
         ],
     },
+    "kimi": {
+        "quick": [
+            ("Kimi-k2.5", "kimi-k2.5"),
+            ("Moonshot-v1-8k", "moonshot-v1-8k"),
+        ],
+        "deep": [
+            ("Kimi-k2.5", "kimi-k2.5"),
+            ("Moonshot-v1-128k", "moonshot-v1-128k"),
+            ("Moonshot-v1-32k", "moonshot-v1-32k"),
+        ],
+    },
 }
 
 

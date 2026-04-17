@@ -140,6 +140,7 @@ export OPENAI_API_KEY=...          # OpenAI (GPT)
 export GOOGLE_API_KEY=...          # Google (Gemini)
 export ANTHROPIC_API_KEY=...       # Anthropic (Claude)
 export XAI_API_KEY=...             # xAI (Grok)
+export MOONSHOT_API_KEY=...        # Kimi (Moonshot)
 export OPENROUTER_API_KEY=...      # OpenRouter
 export ALPHA_VANTAGE_API_KEY=...   # Alpha Vantage
 ```
@@ -159,6 +160,30 @@ tradingagents          # installed command
 python -m cli.main     # alternative: run directly from source
 ```
 You will see a screen where you can select your desired tickers, analysis date, LLM provider, research depth, and more.
+
+### Web UI
+
+Launch a local web UI:
+```bash
+python -m tradingagents.webapp
+```
+Open `http://127.0.0.1:8000/` in your browser.
+
+Notes:
+- If you change any web-related code, restart the server to apply changes (or set `TRADINGAGENTS_WEB_RELOAD=1` before launching).
+- Web server env vars:
+  - `TRADINGAGENTS_WEB_HOST` (default `127.0.0.1`)
+  - `TRADINGAGENTS_WEB_PORT` (default `8000`)
+  - `TRADINGAGENTS_WEB_RELOAD` (default `0`)
+
+Report viewer (works even after server restart, reads from `results/` on disk):
+- View legacy report folder (`results/<TICKER>/<YYYY-MM-DD>/reports/*.md`):
+  - `http://127.0.0.1:8000/reports/<TICKER>/<YYYY-MM-DD>`
+  - Example: `http://127.0.0.1:8000/reports/TME/2026-04-11`
+- View a single file:
+  - `http://127.0.0.1:8000/reports/<TICKER>/<YYYY-MM-DD>/file/<FILENAME>.md`
+- Run-based report detail (web runs):
+  - `http://127.0.0.1:8000/runs/<RUN_ID>/report`
 
 <p align="center">
   <img src="assets/cli/cli_init.png" width="100%" style="display: inline-block; margin: 0 2%;">
@@ -202,9 +227,9 @@ from tradingagents.graph.trading_graph import TradingAgentsGraph
 from tradingagents.default_config import DEFAULT_CONFIG
 
 config = DEFAULT_CONFIG.copy()
-config["llm_provider"] = "openai"        # openai, google, anthropic, xai, openrouter, ollama
-config["deep_think_llm"] = "gpt-5.4"     # Model for complex reasoning
-config["quick_think_llm"] = "gpt-5.4-mini" # Model for quick tasks
+config["llm_provider"] = "kimi"          # kimi, openai, google, anthropic, xai, openrouter, ollama
+config["deep_think_llm"] = "kimi-k2.5"    # Model for complex reasoning
+config["quick_think_llm"] = "kimi-k2.5"   # Model for quick tasks
 config["max_debate_rounds"] = 2
 
 ta = TradingAgentsGraph(debug=True, config=config)

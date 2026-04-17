@@ -4,6 +4,9 @@ import pandas as pd
 import json
 from datetime import datetime
 from io import StringIO
+from dotenv import load_dotenv
+
+load_dotenv()
 
 API_BASE_URL = "https://www.alphavantage.co/query"
 
@@ -39,6 +42,10 @@ class AlphaVantageRateLimitError(Exception):
     """Exception raised when Alpha Vantage API rate limit is exceeded."""
     pass
 
+
+class AlphaVantageAPIError(Exception):
+    pass
+
 def _make_api_request(function_name: str, params: dict) -> dict | str:
     """Helper function to make API requests and handle responses.
     
@@ -71,11 +78,19 @@ def _make_api_request(function_name: str, params: dict) -> dict | str:
     # Check if response is JSON (error responses are typically JSON)
     try:
         response_json = json.loads(response_text)
-        # Check for rate limit error
-        if "Information" in response_json:
-            info_message = response_json["Information"]
-            if "rate limit" in info_message.lower() or "api key" in info_message.lower():
-                raise AlphaVantageRateLimitError(f"Alpha Vantage rate limit exceeded: {info_message}")
+        if isinstance(response_json, dict):
+            if "Information" in response_json:
+                info_message = str(response_json["Information"])
+                if "rate limit" in info_message.lower() or "api key" in info_message.lower():
+                    raise AlphaVantageRateLimitError(info_message)
+                raise AlphaVantageAPIError(info_message)
+            if "Note" in response_json:
+                raise AlphaVantageAPIError(str(response_json["Note"]))
+            if "Error Message" in response_json:
+                raise AlphaVantageAPIError(str(response_json["Error Message"]))
+            if "error" in response_json:
+                raise AlphaVantageAPIError(str(response_json["error"]))
+            raise AlphaVantageAPIError("Alpha Vantage returned JSON when CSV was expected.")
     except json.JSONDecodeError:
         # Response is not JSON (likely CSV data), which is normal
         pass

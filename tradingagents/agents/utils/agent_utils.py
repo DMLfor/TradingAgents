@@ -23,15 +23,22 @@ from tradingagents.agents.utils.news_data_tools import (
 def get_language_instruction() -> str:
     """Return a prompt instruction for the configured output language.
 
-    Returns empty string when English (default), so no extra tokens are used.
-    Only applied to user-facing agents (analysts, portfolio manager).
-    Internal debate agents stay in English for reasoning quality.
+    Adds a strong instruction so all user-visible analysis is returned
+    entirely in the configured language.
     """
     from tradingagents.dataflows.config import get_config
-    lang = get_config().get("output_language", "English")
-    if lang.strip().lower() == "english":
-        return ""
-    return f" Write your entire response in {lang}."
+    lang = get_config().get("output_language", "Chinese").strip()
+    if lang.lower() == "chinese":
+        return (
+            " 请始终使用简体中文输出完整回复，包括标题、摘要、论证、结论和建议；"
+            "保留股票代码、模型名和必要的专业评级英文原文。"
+        )
+    if lang.lower() == "english":
+        return " Write your entire response in English."
+    return (
+        f" Write your entire response in {lang}, including all headings, "
+        "summaries, reasoning, conclusions, and recommendations."
+    )
 
 
 def build_instrument_context(ticker: str) -> str:

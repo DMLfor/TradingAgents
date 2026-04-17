@@ -8,21 +8,21 @@ from tradingagents.llm_clients.model_catalog import get_model_options
 
 console = Console()
 
-TICKER_INPUT_EXAMPLES = "Examples: SPY, CNC.TO, 7203.T, 0700.HK"
+TICKER_INPUT_EXAMPLES = "示例: SPY, CNC.TO, 7203.T, 0700.HK"
 
 ANALYST_ORDER = [
-    ("Market Analyst", AnalystType.MARKET),
-    ("Social Media Analyst", AnalystType.SOCIAL),
-    ("News Analyst", AnalystType.NEWS),
-    ("Fundamentals Analyst", AnalystType.FUNDAMENTALS),
+    ("市场分析师", AnalystType.MARKET),
+    ("社交媒体分析师", AnalystType.SOCIAL),
+    ("新闻分析师", AnalystType.NEWS),
+    ("基本面分析师", AnalystType.FUNDAMENTALS),
 ]
 
 
 def get_ticker() -> str:
     """Prompt the user to enter a ticker symbol."""
     ticker = questionary.text(
-        f"Enter the exact ticker symbol to analyze ({TICKER_INPUT_EXAMPLES}):",
-        validate=lambda x: len(x.strip()) > 0 or "Please enter a valid ticker symbol.",
+        f"请输入要分析的准确股票代码（{TICKER_INPUT_EXAMPLES}）:",
+        validate=lambda x: len(x.strip()) > 0 or "请输入有效的股票代码。",
         style=questionary.Style(
             [
                 ("text", "fg:green"),
@@ -32,7 +32,7 @@ def get_ticker() -> str:
     ).ask()
 
     if not ticker:
-        console.print("\n[red]No ticker symbol provided. Exiting...[/red]")
+        console.print("\n[red]未提供股票代码，程序退出。[/red]")
         exit(1)
 
     return normalize_ticker_symbol(ticker)
@@ -58,9 +58,9 @@ def get_analysis_date() -> str:
             return False
 
     date = questionary.text(
-        "Enter the analysis date (YYYY-MM-DD):",
+        "请输入分析日期（YYYY-MM-DD）:",
         validate=lambda x: validate_date(x.strip())
-        or "Please enter a valid date in YYYY-MM-DD format.",
+        or "请输入合法的 YYYY-MM-DD 日期格式。",
         style=questionary.Style(
             [
                 ("text", "fg:green"),
@@ -70,7 +70,7 @@ def get_analysis_date() -> str:
     ).ask()
 
     if not date:
-        console.print("\n[red]No date provided. Exiting...[/red]")
+        console.print("\n[red]未提供分析日期，程序退出。[/red]")
         exit(1)
 
     return date.strip()
@@ -79,12 +79,12 @@ def get_analysis_date() -> str:
 def select_analysts() -> List[AnalystType]:
     """Select analysts using an interactive checkbox."""
     choices = questionary.checkbox(
-        "Select Your [Analysts Team]:",
+        "请选择分析师团队:",
         choices=[
             questionary.Choice(display, value=value) for display, value in ANALYST_ORDER
         ],
-        instruction="\n- Press Space to select/unselect analysts\n- Press 'a' to select/unselect all\n- Press Enter when done",
-        validate=lambda x: len(x) > 0 or "You must select at least one analyst.",
+        instruction="\n- 按空格选择或取消选择\n- 按 'a' 全选或取消全选\n- 按回车确认",
+        validate=lambda x: len(x) > 0 or "至少需要选择一位分析师。",
         style=questionary.Style(
             [
                 ("checkbox-selected", "fg:green"),
@@ -96,7 +96,7 @@ def select_analysts() -> List[AnalystType]:
     ).ask()
 
     if not choices:
-        console.print("\n[red]No analysts selected. Exiting...[/red]")
+        console.print("\n[red]未选择分析师，程序退出。[/red]")
         exit(1)
 
     return choices
@@ -107,17 +107,17 @@ def select_research_depth() -> int:
 
     # Define research depth options with their corresponding values
     DEPTH_OPTIONS = [
-        ("Shallow - Quick research, few debate and strategy discussion rounds", 1),
-        ("Medium - Middle ground, moderate debate rounds and strategy discussion", 3),
-        ("Deep - Comprehensive research, in depth debate and strategy discussion", 5),
+        ("浅度 - 快速研究，较少辩论与策略讨论轮次", 1),
+        ("中度 - 平衡模式，适中的辩论与策略讨论轮次", 3),
+        ("深度 - 全面研究，更深入的辩论与策略讨论轮次", 5),
     ]
 
     choice = questionary.select(
-        "Select Your [Research Depth]:",
+        "请选择研究深度:",
         choices=[
             questionary.Choice(display, value=value) for display, value in DEPTH_OPTIONS
         ],
-        instruction="\n- Use arrow keys to navigate\n- Press Enter to select",
+        instruction="\n- 使用方向键切换\n- 按回车确认",
         style=questionary.Style(
             [
                 ("selected", "fg:yellow noinherit"),
@@ -128,7 +128,7 @@ def select_research_depth() -> int:
     ).ask()
 
     if choice is None:
-        console.print("\n[red]No research depth selected. Exiting...[/red]")
+        console.print("\n[red]未选择研究深度，程序退出。[/red]")
         exit(1)
 
     return choice
@@ -143,7 +143,7 @@ def _fetch_openrouter_models() -> List[Tuple[str, str]]:
         models = resp.json().get("data", [])
         return [(m.get("name") or m["id"], m["id"]) for m in models]
     except Exception as e:
-        console.print(f"\n[yellow]Could not fetch OpenRouter models: {e}[/yellow]")
+        console.print(f"\n[yellow]无法获取 OpenRouter 模型列表: {e}[/yellow]")
         return []
 
 
@@ -152,12 +152,12 @@ def select_openrouter_model() -> str:
     models = _fetch_openrouter_models()
 
     choices = [questionary.Choice(name, value=mid) for name, mid in models[:5]]
-    choices.append(questionary.Choice("Custom model ID", value="custom"))
+    choices.append(questionary.Choice("自定义模型 ID", value="custom"))
 
     choice = questionary.select(
-        "Select OpenRouter Model (latest available):",
+        "请选择 OpenRouter 模型（最新可用）:",
         choices=choices,
-        instruction="\n- Use arrow keys to navigate\n- Press Enter to select",
+        instruction="\n- 使用方向键切换\n- 按回车确认",
         style=questionary.Style([
             ("selected", "fg:magenta noinherit"),
             ("highlighted", "fg:magenta noinherit"),
@@ -167,8 +167,8 @@ def select_openrouter_model() -> str:
 
     if choice is None or choice == "custom":
         return questionary.text(
-            "Enter OpenRouter model ID (e.g. google/gemma-4-26b-a4b-it):",
-            validate=lambda x: len(x.strip()) > 0 or "Please enter a model ID.",
+            "请输入 OpenRouter 模型 ID（例如 google/gemma-4-26b-a4b-it）:",
+            validate=lambda x: len(x.strip()) > 0 or "请输入模型 ID。",
         ).ask().strip()
 
     return choice
@@ -181,12 +181,12 @@ def select_shallow_thinking_agent(provider) -> str:
         return select_openrouter_model()
 
     choice = questionary.select(
-        "Select Your [Quick-Thinking LLM Engine]:",
+        "请选择快速思考模型:",
         choices=[
             questionary.Choice(display, value=value)
             for display, value in get_model_options(provider, "quick")
         ],
-        instruction="\n- Use arrow keys to navigate\n- Press Enter to select",
+        instruction="\n- 使用方向键切换\n- 按回车确认",
         style=questionary.Style(
             [
                 ("selected", "fg:magenta noinherit"),
@@ -198,7 +198,7 @@ def select_shallow_thinking_agent(provider) -> str:
 
     if choice is None:
         console.print(
-            "\n[red]No shallow thinking llm engine selected. Exiting...[/red]"
+            "\n[red]未选择快速思考模型，程序退出。[/red]"
         )
         exit(1)
 
@@ -212,12 +212,12 @@ def select_deep_thinking_agent(provider) -> str:
         return select_openrouter_model()
 
     choice = questionary.select(
-        "Select Your [Deep-Thinking LLM Engine]:",
+        "请选择深度思考模型:",
         choices=[
             questionary.Choice(display, value=value)
             for display, value in get_model_options(provider, "deep")
         ],
-        instruction="\n- Use arrow keys to navigate\n- Press Enter to select",
+        instruction="\n- 使用方向键切换\n- 按回车确认",
         style=questionary.Style(
             [
                 ("selected", "fg:magenta noinherit"),
@@ -228,7 +228,7 @@ def select_deep_thinking_agent(provider) -> str:
     ).ask()
 
     if choice is None:
-        console.print("\n[red]No deep thinking llm engine selected. Exiting...[/red]")
+        console.print("\n[red]未选择深度思考模型，程序退出。[/red]")
         exit(1)
 
     return choice
@@ -236,6 +236,7 @@ def select_deep_thinking_agent(provider) -> str:
 def select_llm_provider() -> tuple[str, str | None]:
     """Select the LLM provider and its API endpoint."""
     BASE_URLS = [
+        ("Kimi", "https://api.moonshot.cn/v1"),
         ("OpenAI", "https://api.openai.com/v1"),
         ("Google", None),  # google-genai SDK manages its own endpoint
         ("Anthropic", "https://api.anthropic.com/"),
@@ -245,12 +246,12 @@ def select_llm_provider() -> tuple[str, str | None]:
     ]
     
     choice = questionary.select(
-        "Select your LLM Provider:",
+        "请选择 LLM 提供商:",
         choices=[
             questionary.Choice(display, value=(display, value))
             for display, value in BASE_URLS
         ],
-        instruction="\n- Use arrow keys to navigate\n- Press Enter to select",
+        instruction="\n- 使用方向键切换\n- 按回车确认",
         style=questionary.Style(
             [
                 ("selected", "fg:magenta noinherit"),
@@ -261,11 +262,11 @@ def select_llm_provider() -> tuple[str, str | None]:
     ).ask()
     
     if choice is None:
-        console.print("\n[red]no OpenAI backend selected. Exiting...[/red]")
+        console.print("\n[red]未选择 LLM 提供商，程序退出。[/red]")
         exit(1)
     
     display_name, url = choice
-    print(f"You selected: {display_name}\tURL: {url}")
+    print(f"已选择: {display_name}\tURL: {url}")
 
     return display_name, url
 
@@ -273,12 +274,12 @@ def select_llm_provider() -> tuple[str, str | None]:
 def ask_openai_reasoning_effort() -> str:
     """Ask for OpenAI reasoning effort level."""
     choices = [
-        questionary.Choice("Medium (Default)", "medium"),
-        questionary.Choice("High (More thorough)", "high"),
-        questionary.Choice("Low (Faster)", "low"),
+        questionary.Choice("中等（默认）", "medium"),
+        questionary.Choice("高（更充分）", "high"),
+        questionary.Choice("低（更快）", "low"),
     ]
     return questionary.select(
-        "Select Reasoning Effort:",
+        "请选择推理强度:",
         choices=choices,
         style=questionary.Style([
             ("selected", "fg:cyan noinherit"),
@@ -294,11 +295,11 @@ def ask_anthropic_effort() -> str | None:
     Controls token usage and response thoroughness on Claude 4.5+ and 4.6 models.
     """
     return questionary.select(
-        "Select Effort Level:",
+        "请选择思考强度:",
         choices=[
-            questionary.Choice("High (recommended)", "high"),
-            questionary.Choice("Medium (balanced)", "medium"),
-            questionary.Choice("Low (faster, cheaper)", "low"),
+            questionary.Choice("高（推荐）", "high"),
+            questionary.Choice("中（平衡）", "medium"),
+            questionary.Choice("低（更快、更省）", "low"),
         ],
         style=questionary.Style([
             ("selected", "fg:cyan noinherit"),
@@ -315,10 +316,10 @@ def ask_gemini_thinking_config() -> str | None:
     Client maps to appropriate API param based on model series.
     """
     return questionary.select(
-        "Select Thinking Mode:",
+        "请选择 Thinking 模式:",
         choices=[
-            questionary.Choice("Enable Thinking (recommended)", "high"),
-            questionary.Choice("Minimal/Disable Thinking", "minimal"),
+            questionary.Choice("启用 Thinking（推荐）", "high"),
+            questionary.Choice("最小化/关闭 Thinking", "minimal"),
         ],
         style=questionary.Style([
             ("selected", "fg:green noinherit"),
@@ -331,10 +332,10 @@ def ask_gemini_thinking_config() -> str | None:
 def ask_output_language() -> str:
     """Ask for report output language."""
     choice = questionary.select(
-        "Select Output Language:",
+        "请选择输出语言:",
         choices=[
-            questionary.Choice("English (default)", "English"),
             questionary.Choice("Chinese (中文)", "Chinese"),
+            questionary.Choice("English (英语)", "English"),
             questionary.Choice("Japanese (日本語)", "Japanese"),
             questionary.Choice("Korean (한국어)", "Korean"),
             questionary.Choice("Hindi (हिन्दी)", "Hindi"),
@@ -344,7 +345,7 @@ def ask_output_language() -> str:
             questionary.Choice("German (Deutsch)", "German"),
             questionary.Choice("Arabic (العربية)", "Arabic"),
             questionary.Choice("Russian (Русский)", "Russian"),
-            questionary.Choice("Custom language", "custom"),
+            questionary.Choice("自定义语言", "custom"),
         ],
         style=questionary.Style([
             ("selected", "fg:yellow noinherit"),
@@ -355,8 +356,8 @@ def ask_output_language() -> str:
 
     if choice == "custom":
         return questionary.text(
-            "Enter language name (e.g. Turkish, Vietnamese, Thai, Indonesian):",
-            validate=lambda x: len(x.strip()) > 0 or "Please enter a language name.",
+            "请输入语言名称（例如 Turkish、Vietnamese、Thai、Indonesian）:",
+            validate=lambda x: len(x.strip()) > 0 or "请输入语言名称。",
         ).ask().strip()
 
     return choice

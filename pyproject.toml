@@ -30,6 +30,9 @@ dependencies = [
     "tqdm>=4.67.1",
     "typing-extensions>=4.14.0",
     "yfinance>=0.2.63",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "markdown-it-py>=4.0.0",
 ]
 
 [project.scripts]
@@ -40,3 +43,4 @@ include = ["tradingagents*", "cli*"]
 
 [tool.setuptools.package-data]
 cli = ["static/*"]
+tradingagents = ["webapp/static/*"]

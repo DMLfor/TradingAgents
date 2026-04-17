@@ -6,6 +6,19 @@ from rich.panel import Panel
 from cli.config import CLI_CONFIG
 
 
+def translate_announcement(text: str) -> str:
+    translations = {
+        "For more information please visit": "更多信息请访问",
+        "For more information, please visit": "更多信息请访问",
+        "Trading-R1 Technical Report:": "Trading-R1 技术报告：",
+    }
+
+    translated = text
+    for source, target in translations.items():
+        translated = translated.replace(source, target)
+    return translated
+
+
 def fetch_announcements(url: str = None, timeout: float = None) -> dict:
     """Fetch announcements from endpoint. Returns dict with announcements and settings."""
     endpoint = url or CLI_CONFIG["announcements_url"]
@@ -35,17 +48,18 @@ def display_announcements(console: Console, data: dict) -> None:
     if not announcements:
         return
 
-    content = "\n".join(announcements)
+    localized_announcements = [translate_announcement(item) for item in announcements]
+    content = "\n".join(localized_announcements)
 
     panel = Panel(
         content,
         border_style="cyan",
         padding=(1, 2),
-        title="Announcements",
+        title="公告",
     )
     console.print(panel)
 
     if require_attention:
-        getpass.getpass("Press Enter to continue...")
+        getpass.getpass("按回车继续...")
     else:
         console.print()

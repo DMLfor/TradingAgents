@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TradingAgents Web</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <h1>TradingAgents</h1>
+        <div class="subtitle">本地 Web 分析界面</div>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="主导航">
+        <button class="tab-btn active" data-tab="run" role="tab" aria-selected="true">分析</button>
+        <button class="tab-btn" data-tab="history" role="tab" aria-selected="false">历史报告</button>
+        <button class="tab-btn" data-tab="about" role="tab" aria-selected="false">关于</button>
+      </nav>
+
+      <div class="tab-panel active" data-tab="run" role="tabpanel">
+        <section class="panel">
+          <div class="panel-title">进度</div>
+          <div class="progress-top">
+            <div class="progress-line">
+              <div class="progress-meta">
+                <span id="runPhase" class="phase">未开始</span>
+                <span id="runElapsed" class="elapsed mono"></span>
+              </div>
+              <div class="bar">
+                <div id="progressBar" class="bar-fill" style="width: 0%"></div>
+              </div>
+              <div class="progress-foot">
+                <span id="progressText" class="mono small">0%</span>
+                <span id="lastActivity" class="activity small"></span>
+              </div>
+            </div>
+            <div id="stageCards" class="stages"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">配置</div>
+          <div class="grid">
+            <label class="field">
+              <div class="label">股票代码</div>
+              <input id="ticker" type="text" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <div class="label">分析日期</div>
+              <input id="analysisDate" type="date" />
+            </label>
+
+            <label class="field">
+              <div class="label">研究深度</div>
+              <select id="researchDepth">
+                <option value="1">浅度</option>
+                <option value="3">中度</option>
+                <option value="5">深度</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <div class="label">LLM 提供商</div>
+              <select id="provider"></select>
+            </label>
+
+            <label class="field">
+              <div class="label">后端 URL</div>
+              <input id="backendUrl" type="text" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <div class="label">快速思考模型</div>
+              <select id="quickModel"></select>
+            </label>
+
+            <label class="field">
+              <div class="label">深度思考模型</div>
+              <select id="deepModel"></select>
+            </label>
+
+            <label class="field" id="openaiEffortField">
+              <div class="label">OpenAI 推理强度</div>
+              <select id="openaiEffort">
+                <option value="">默认</option>
+                <option value="low">低</option>
+                <option value="medium">中</option>
+                <option value="high">高</option>
+              </select>
+            </label>
+
+            <label class="field" id="anthropicEffortField">
+              <div class="label">Claude 思考强度</div>
+              <select id="anthropicEffort">
+                <option value="">默认</option>
+                <option value="low">低</option>
+                <option value="medium">中</option>
+                <option value="high">高</option>
+              </select>
+            </label>
+
+            <label class="field" id="googleThinkingField">
+              <div class="label">Gemini Thinking</div>
+              <select id="googleThinking">
+                <option value="">默认</option>
+                <option value="minimal">最小化</option>
+                <option value="high">启用</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="analysts">
+            <div class="label">分析师团队</div>
+            <div id="analystList" class="checkbox-row"></div>
+          </div>
+
+          <div class="actions">
+            <button id="startBtn" class="btn primary">开始分析</button>
+            <button id="stopBtn" class="btn" disabled>停止订阅</button>
+            <div id="statusLine" class="status-line"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">运行状态</div>
+          <div class="row">
+            <div class="card">
+              <div class="card-title">统计</div>
+              <div id="stats" class="mono small">-</div>
+            </div>
+            <div class="card">
+              <div class="card-title">结果</div>
+              <div id="result" class="mono small">-</div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="card grow">
+              <div class="card-title">Agent 状态</div>
+              <div id="agents" class="mono small"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">消息</div>
+          <div id="messages" class="log"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">报告</div>
+          <div id="report" class="report mono"></div>
+        </section>
+      </div>
+
+      <div class="tab-panel" data-tab="history" role="tabpanel">
+        <section class="panel">
+          <div class="panel-title">快速查看</div>
+          <div class="grid">
+            <label class="field">
+              <div class="label">Ticker</div>
+              <input id="legacyTicker" type="text" autocomplete="off" placeholder="例如：TME" />
+            </label>
+            <label class="field">
+              <div class="label">Date</div>
+              <input id="legacyDate" type="date" />
+            </label>
+            <div class="field">
+              <div class="label">操作</div>
+              <div class="actions-inline">
+                <button id="openLegacyBtn" class="btn">打开报告</button>
+              </div>
+            </div>
+          </div>
+          <div class="hint">支持读取磁盘目录：results/&lt;TICKER&gt;/&lt;YYYY-MM-DD&gt;/reports/*.md</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">按个股查看（含收益）</div>
+          <div class="grid">
+            <label class="field">
+              <div class="label">选择股票</div>
+              <select id="tickerSelect"></select>
+            </label>
+            <label class="field">
+              <div class="label">计算收益</div>
+              <select id="returnsToggle">
+                <option value="0">关闭</option>
+                <option value="1">开启</option>
+              </select>
+            </label>
+            <div class="field">
+              <div class="label">操作</div>
+              <div class="actions-inline">
+                <button id="loadTickerBtn" class="btn">加载</button>
+              </div>
+            </div>
+          </div>
+          <div id="tickerRuns" class="history-table"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">历史运行</div>
+          <div id="historyTree" class="history-tree"></div>
+        </section>
+      </div>
+
+      <div class="tab-panel" data-tab="about" role="tabpanel">
+        <section class="panel">
+          <div class="panel-title">关于</div>
+          <div class="about">
+            <div>默认中文输出，默认模型使用 Kimi。</div>
+            <div>报告详情页支持目录树、搜索、按文件查看与 zip 下载。</div>
+            <div class="mono small">入口：/runs/&lt;RUN_ID&gt;/report 或 /reports/&lt;TICKER&gt;/&lt;YYYY-MM-DD&gt;</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
